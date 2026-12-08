@@ -6,20 +6,24 @@
     <title>Power Outage - Hall of Fame</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Roboto:wght@400;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Roboto:wght@400;700;900&display=swap');
 
         :root {
-            --label-bg: #edb92e;
-            --gold-gradient: linear-gradient(135deg, #edb92e, #fff9e6, #edb92e);
-            --card-bg: rgba(20, 20, 20, 0.05); 
+            --neon-cyan: #00f3ff;
+            --neon-magenta: #bc13fe;
+            --neon-gold: #ffd700;
+            --neon-silver: #e0e8f5;
+            --neon-bronze: #ff8833;
+            --card-bg: rgba(14, 20, 42, 0.72);
             --text-main: #ffffff;
         }
 
         body {
-            margin: 0; padding: 0;
-            background-color: #0a0a0a;
-            background: 
-                linear-gradient(to bottom, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)),
+            margin: 0;
+            padding: 0;
+            background-color: #05050a;
+            background:
+                radial-gradient(circle at 50% 0%, rgba(24, 16, 54, 0.78), rgba(5, 5, 12, 0.95)),
                 url('bg1.jpg');
             background-size: cover;
             background-position: center;
@@ -35,10 +39,12 @@
 
         #bg-canvas {
             position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
             z-index: 1;
-            opacity: 0.25;
+            opacity: 0.45;
             pointer-events: none;
         }
 
@@ -47,32 +53,42 @@
             max-width: 400px;
             padding: 20px;
             text-align: center;
-            background: rgba(15, 15, 15, 0.9);
+            background: rgba(12, 16, 36, 0.86);
             backdrop-filter: blur(10px);
-            border: 2px solid transparent;
-            border-image: var(--gold-gradient) 1;
+            border: 1.5px solid var(--neon-cyan);
+            border-radius: 18px;
             z-index: 10;
             margin-top: 20px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            box-shadow:
+                0 0 20px rgba(0, 243, 255, 0.35),
+                0 0 45px rgba(188, 19, 254, 0.22),
+                inset 0 0 14px rgba(0, 243, 255, 0.14);
         }
 
-        .title { 
-            font-family: 'Oswald', sans-serif;
-            font-weight: 800; 
-            font-size: 1.5rem; 
-            text-transform: uppercase; 
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
-        }
-
-        .subtitle { 
-            font-size: 0.9rem; 
-            color: #aaa; 
-            margin-top: 5px; 
-            letter-spacing: 2px;
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.35rem;
+            line-height: 1.35;
             text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #ffffff;
+            text-shadow:
+                0 0 6px #ffffff,
+                0 0 14px var(--neon-cyan),
+                0 0 28px var(--neon-cyan),
+                0 0 42px var(--neon-magenta);
+        }
+
+        .subtitle {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #8ceeff;
+            margin-top: 8px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.65);
         }
 
         #credits-wrap {
@@ -87,12 +103,12 @@
         #scroll-content {
             position: absolute;
             width: 100%;
-            top: 100%; 
+            top: 100%;
             display: flex;
             flex-direction: column;
             gap: 12px;
             padding-bottom: 200px;
-            opacity: 0; /* Hidden until loaded */
+            opacity: 0;
             transition: opacity 0.5s ease;
         }
 
@@ -100,18 +116,41 @@
             background: var(--card-bg);
             margin: 0 20px;
             padding: 12px 18px;
-            border-radius: 12px;
+            border-radius: 14px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border: 1px solid rgba(237, 185, 46, 0.2);
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-            backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 243, 255, 0.28);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(6px);
         }
 
-        .lb-row:nth-child(1) { border-color: rgba(237, 185, 46, 0.8); background: rgba(237, 185, 46, 0.1); }
-        .lb-row:nth-child(2) { border-color: rgba(200, 200, 200, 0.5); }
-        .lb-row:nth-child(3) { border-color: rgba(205, 127, 50, 0.5); }
+        /* ТОП-1: Неонове Золото */
+        .lb-row:nth-child(1) {
+            border: 1.5px solid var(--neon-gold);
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.24), rgba(255, 170, 0, 0.06));
+            box-shadow:
+                0 0 16px rgba(255, 215, 0, 0.42),
+                inset 0 0 12px rgba(255, 215, 0, 0.16);
+        }
+
+        /* ТОП-2: Неонове Срібло */
+        .lb-row:nth-child(2) {
+            border: 1.5px solid var(--neon-silver);
+            background: linear-gradient(90deg, rgba(224, 232, 245, 0.22), rgba(180, 195, 215, 0.05));
+            box-shadow:
+                0 0 15px rgba(224, 232, 245, 0.36),
+                inset 0 0 10px rgba(224, 232, 245, 0.14);
+        }
+
+        /* ТОП-3: Неонова Бронза */
+        .lb-row:nth-child(3) {
+            border: 1.5px solid var(--neon-bronze);
+            background: linear-gradient(90deg, rgba(255, 136, 51, 0.22), rgba(205, 102, 34, 0.05));
+            box-shadow:
+                0 0 15px rgba(255, 136, 51, 0.36),
+                inset 0 0 10px rgba(255, 136, 51, 0.14);
+        }
 
         .left-group {
             display: flex;
@@ -120,41 +159,84 @@
             min-width: 0;
         }
 
-        .rank { 
-            font-weight: 900; 
-            color: var(--label-bg); 
-            font-size: 1.1rem;
-            min-width: 25px;
+        .rank {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: var(--neon-cyan);
+            font-size: 1rem;
+            min-width: 28px;
+            text-shadow: 0 0 8px rgba(0, 243, 255, 0.7);
         }
 
-        .player-name { 
-            font-weight: 700; 
-            font-size: 1.1rem; 
-            color: #fff;
-            overflow: hidden; 
-            text-overflow: ellipsis; 
-            white-space: nowrap; 
+        .lb-row:nth-child(1) .rank {
+            color: var(--neon-gold);
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.85);
         }
-        
+
+        .lb-row:nth-child(2) .rank {
+            color: var(--neon-silver);
+            text-shadow: 0 0 10px rgba(224, 232, 245, 0.85);
+        }
+
+        .lb-row:nth-child(3) .rank {
+            color: var(--neon-bronze);
+            text-shadow: 0 0 10px rgba(255, 136, 51, 0.85);
+        }
+
+        .player-name {
+            font-weight: 700;
+            font-size: 1.08rem;
+            color: #f4faff;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-shadow: 0 0 6px rgba(0, 243, 255, 0.3);
+        }
+
         .score-container {
             display: flex;
             align-items: center;
-            gap: 5px;
+            gap: 6px;
         }
 
-        .score-val { 
-            font-weight: 900; 
-            font-size: 1.3rem;
-            color: var(--label-bg);
-            background: var(--gold-gradient);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .score-val {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.2rem;
+            color: #ffffff;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 12px var(--neon-cyan),
+                0 0 20px var(--neon-cyan);
+        }
+
+        .lb-row:nth-child(1) .score-val {
+            color: #fffbe6;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 12px var(--neon-gold),
+                0 0 22px #ffaa00;
+        }
+
+        .lb-row:nth-child(2) .score-val {
+            color: #ffffff;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 12px #d0e0ff,
+                0 0 22px #9bb8e8;
+        }
+
+        .lb-row:nth-child(3) .score-val {
+            color: #fff2e6;
+            text-shadow:
+                0 0 5px #ffffff,
+                0 0 12px var(--neon-bronze),
+                0 0 22px #d95b16;
         }
 
         .score-unit {
             font-size: 1rem;
-            filter: none;
-            -webkit-text-fill-color: initial;
+            filter: drop-shadow(0 0 8px #ffe600);
         }
 
         #audio-controls {
@@ -165,26 +247,34 @@
         }
 
         .audio-btn {
-            background: #1a1a1a;
-            border: 2px solid var(--label-bg);
+            background: rgba(12, 16, 36, 0.92);
+            border: 1.5px solid var(--neon-cyan);
             padding: 12px;
             border-radius: 50%;
             cursor: pointer;
-            box-shadow: 0 0 15px rgba(237, 185, 46, 0.4);
+            font-size: 1.1rem;
+            box-shadow:
+                0 0 15px rgba(0, 243, 255, 0.45),
+                0 0 28px rgba(188, 19, 254, 0.25);
             transition: all 0.2s;
         }
 
-        .audio-btn:active { transform: scale(0.9); }
+        .audio-btn:active {
+            transform: scale(0.9);
+        }
 
         .thank-you-note {
-            text-align: center; 
-            padding: 50px 20px; 
-            font-weight: 900; 
-            color: var(--label-bg);
-            font-size: 1.4rem;
-            font-family: 'Oswald', sans-serif;
+            text-align: center;
+            padding: 50px 20px;
+            font-weight: 900;
+            color: #ffffff;
+            font-size: 1.3rem;
+            font-family: 'Orbitron', sans-serif;
             letter-spacing: 2px;
-            text-shadow: 0 0 10px rgba(237, 185, 46, 0.5);
+            text-shadow:
+                0 0 6px #ffffff,
+                0 0 14px var(--neon-cyan),
+                0 0 28px var(--neon-magenta);
         }
 
         #loader {
@@ -194,15 +284,16 @@
             transform: translate(-50%, -50%);
             text-align: center;
             z-index: 20;
-            font-family: 'Oswald', sans-serif;
-            color: var(--label-bg);
+            font-family: 'Orbitron', sans-serif;
+            color: var(--neon-cyan);
             letter-spacing: 3px;
+            text-shadow: 0 0 14px rgba(0, 243, 255, 0.8);
             animation: pulse 1.5s infinite ease-in-out;
         }
 
         @keyframes pulse {
             0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            50% { opacity: 0.5; transform: translate(-50%, -50%) scale(0.95); }
+            50% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
         }
     </style>
 </head>
@@ -212,7 +303,7 @@
 
 <div id="loader">
     <h2 style="margin:0;">ЗАВАНТАЖЕННЯ...</h2>
-    <div style="font-size: 2.5rem;">⚡</div>
+    <div style="font-size: 2.5rem; filter: drop-shadow(0 0 12px #00f3ff);">⚡</div>
 </div>
 
 <div id="header">
@@ -243,8 +334,13 @@
     const ctx = canvas.getContext('2d');
     const music = document.getElementById('bg-music');
     const loader = document.getElementById('loader');
-    const iconOn = new Image(); iconOn.src = 'elec-on.svg'; 
-    let bSnake = [{x: 7, y: 5},{x: 6, y: 5},{x: 5, y: 5}, {x: 4, y: 5}, {x: 3, y: 5}, {x: 2, y: 5}, {x: 1, y: 5}];
+    const iconOn = new Image();
+    iconOn.src = 'elec-on.svg';
+
+    let bSnake = [
+        {x: 7, y: 5}, {x: 6, y: 5}, {x: 5, y: 5},
+        {x: 4, y: 5}, {x: 3, y: 5}, {x: 2, y: 5}, {x: 1, y: 5}
+    ];
     let bDir = {x: 1, y: 0};
     const cellSize = 30;
     const SVG_SIZE = Math.floor(cellSize * 0.65);
@@ -259,29 +355,33 @@
 
     function drawBackground() {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.strokeStyle = "rgba(0,0,0,0.05)"; 
-        for(let x=0; x<canvas.width; x+=cellSize) {
-            for(let y=0; y<canvas.height; y+=cellSize) {
+        ctx.strokeStyle = "rgba(0, 243, 255, 0.08)";
+        for (let x = 0; x < canvas.width; x += cellSize) {
+            for (let y = 0; y < canvas.height; y += cellSize) {
                 ctx.strokeRect(x, y, cellSize, cellSize);
             }
         }
-        
+
         if (Math.random() < 0.05) {
-            const dirs = [{x:1,y:0}, {x:-1,y:0}, {x:0,y:1}, {x:0,y:-1}];
-            const newDir = dirs[Math.floor(Math.random()*dirs.length)];
+            const dirs = [{x: 1, y: 0}, {x: -1, y: 0}, {x: 0, y: 1}, {x: 0, y: -1}];
+            const newDir = dirs[Math.floor(Math.random() * dirs.length)];
             if (!(newDir.x === -bDir.x && newDir.y === -bDir.y)) bDir = newDir;
         }
 
+        const cols = Math.max(1, Math.ceil(canvas.width / cellSize));
+        const rows = Math.max(1, Math.ceil(canvas.height / cellSize));
         let head = {
-            x: (bSnake[0].x + bDir.x + Math.ceil(canvas.width/cellSize)) % Math.ceil(canvas.width/cellSize),
-            y: (bSnake[0].y + bDir.y + Math.ceil(canvas.height/cellSize)) % Math.ceil(canvas.height/cellSize)
+            x: (bSnake[0].x + bDir.x + cols) % cols,
+            y: (bSnake[0].y + bDir.y + rows) % rows
         };
         bSnake.unshift(head);
         bSnake.pop();
 
         bSnake.forEach((p, i) => {
-            const alpha = 0.35 * (1 - (i / (bSnake.length - 1)) * 0.4);
-            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+            const alpha = 0.42 * (1 - (i / (bSnake.length - 1)) * 0.55);
+            ctx.fillStyle = i === 0
+                ? `rgba(188, 19, 254, ${alpha})`
+                : `rgba(0, 243, 255, ${alpha})`;
             ctx.fillRect(p.x * cellSize, p.y * cellSize, cellSize, cellSize);
             if (iconOn.complete) {
                 ctx.drawImage(iconOn, p.x * cellSize + iconOffset, p.y * cellSize + iconOffset, SVG_SIZE, SVG_SIZE);
@@ -296,12 +396,12 @@
         try {
             const res = await fetch(FINAL_URL);
             const data = await res.json();
-            
+
             container.innerHTML = data.map((row, i) => {
                 return `
                 <div class="lb-row">
                     <div class="left-group">
-                        <div class="rank">${i + 1}</div>
+                        <div class="rank">#${i + 1}</div>
                         <div class="player-name">${row[0]}</div>
                     </div>
                     <div class="right-group">
@@ -313,29 +413,25 @@
                 </div>`;
             }).join('') + `<div class="thank-you-note">ДЯКУЄМО ЗА УЧАСТЬ!</div>`;
 
-            // REMOVE LOADER
             loader.style.display = 'none';
-            // SHOW CONTENT IMMEDIATELY AT TOP BEFORE SCROLLING
             container.style.opacity = "1";
-            container.style.top = "20px"; 
-            
-            // Wait 2 seconds so people can see the top winners, then start moving
+            container.style.top = "20px";
+
             setTimeout(startScrolling, 2000);
 
         } catch (e) {
             loader.style.display = 'none';
             container.style.opacity = "1";
-            container.innerHTML = "<div style='color: white; text-align:center; padding-top:100px;'>Помилка завантаження</div>";
+            container.innerHTML = "<div style='color: #8ceeff; text-align:center; padding-top:100px;'>Помилка завантаження</div>";
         }
     }
 
     function startScrolling() {
         const content = document.getElementById('scroll-content');
-        let pos = 20; // Start from current visual position
+        let pos = 20;
         function step() {
             pos -= 0.85;
             content.style.top = pos + "px";
-            // If it fully disappears off the top, restart from bottom
             if (pos < -content.offsetHeight) {
                 pos = window.innerHeight;
             }
