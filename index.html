@@ -287,7 +287,6 @@
     .slot-reel {
       position: relative;
       z-index: 1;
-      will-change: transform;
       transform: translate3d(0, 0, 0);
       background: linear-gradient(90deg, #cbc5ba 0%, #fbf7ef 16%, #ffffff 50%, #f5efe4 84%, #c2bcb0 100%);
     }
@@ -681,6 +680,7 @@
       let audioCtx = null;
       let bulbTimer = null;
       let winTimer = null;
+      let spinRafId = null;
 
       // Slot machine setup: repeat POSITIONS 6 times for smooth multi-cycle spins
       const REPEATS = 6;
@@ -806,18 +806,23 @@
         bulbTimer = null;
       }
 
+      function stopReelAnimation() {
+        if (spinRafId !== null) {
+          cancelAnimationFrame(spinRafId);
+          spinRafId = null;
+        }
+      }
+
       function getItemHeight() {
         const val = parseFloat(getComputedStyle(slotViewport).getPropertyValue("--item-h"));
         return Number.isFinite(val) && val > 0 ? val : 88;
       }
 
-      function setReelPosition(virtualIndex, animate = false) {
+      function setReelPosition(virtualIndex) {
         const itemH = getItemHeight();
         // Center active item, revealing 1/3 of previous above and 1/3 of next below
         const y = -virtualIndex * itemH + itemH / 3;
-        slotReel.style.transition = animate
-          ? "transform 2.5s cubic-bezier(.15, .9, .22, 1.03)"
-          : "none";
+        slotReel.style.transition = "none";
         slotReel.style.transform = `translate3d(0, ${y}px, 0)`;
       }
 
@@ -825,7 +830,7 @@
         slotNodes.forEach((node, idx) => node.classList.toggle("active", idx === virtualIndex));
       }
 
-      setReelPosition(currentSlotPos, false);
+      setReelPosition(currentSlotPos);
       highlightActiveSlot(currentSlotPos);
 
       function haptic(type = "success") {
@@ -872,10 +877,13 @@
           ? "Лише для повнолітніх. Результати випадкові та призначені для розваги."
           : "Відповіді Magic Ball — лише для розваги.";
         if (enabled) {
-          requestAnimationFrame(() => setReelPosition(currentSlotPos, false));
+          requestAnimationFrame(() => setReelPosition(currentSlotPos));
         } else {
+          stopReelAnimation();
           stopMarqueeChase();
           clearTimeout(winTimer);
+          rollButton.disabled = false;
+          isShaking = false;
           slotCabinet.classList.remove("winning");
         }
       }
@@ -946,11 +954,16 @@
         step();
       }
 
+      function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+      }
+
       function spinSlot() {
         if (isShaking || !adultMode) return;
         isShaking = true;
         rollButton.disabled = true;
         clearTimeout(winTimer);
+        stopReelAnimation();
         slotCabinet.classList.remove("winning");
 
         slotLever.classList.add("pulled");
@@ -961,23 +974,31 @@
         startMarqueeChase();
 
         const resultIndex = Math.floor(Math.random() * POSITIONS.length);
-        const normalizedStart = BASE_OFFSET * POSITIONS.length + (currentSlotPos % POSITIONS.length);
-        currentSlotPos = normalizedStart;
-        setReelPosition(currentSlotPos, false);
-        highlightActiveSlot(-1);
-        renderResultReadout(null, true);
-
+        const startPos = BASE_OFFSET * POSITIONS.length + (currentSlotPos % POSITIONS.length);
         const spins = 3;
         const targetPos = (BASE_OFFSET + spins) * POSITIONS.length + resultIndex;
-        let finished = false;
+        const durationMs = 2500;
 
-        const finishSpin = () => {
-          if (finished) return;
-          finished = true;
-          clearTimeout(fallbackTimer);
-          slotReel.removeEventListener("transitionend", onTransitionEnd);
+        setReelPosition(startPos);
+        highlightActiveSlot(-1);
+        renderResultReadout(null, true);
+        scheduleTicks(durationMs);
 
+        const animStart = performance.now();
+        function frame(now) {
+          const rawT = Math.min(1, Math.max(0, (now - animStart) / durationMs));
+          const easedT = easeOutQuart(rawT);
+          const currentVirtual = startPos + (targetPos - startPos) * easedT;
+          setReelPosition(currentVirtual);
+
+          if (rawT < 1) {
+            spinRafId = requestAnimationFrame(frame);
+            return;
+          }
+
+          spinRafId = null;
           currentSlotPos = targetPos;
+          setReelPosition(currentSlotPos);
           highlightActiveSlot(currentSlotPos);
           stopMarqueeChase();
           slotCabinet.classList.add("winning");
@@ -989,23 +1010,9 @@
           winTimer = window.setTimeout(() => {
             slotCabinet.classList.remove("winning");
           }, 2200);
-        };
+        }
 
-        const onTransitionEnd = (event) => {
-          if (event.target === slotReel && event.propertyName === "transform") {
-            finishSpin();
-          }
-        };
-
-        slotReel.addEventListener("transitionend", onTransitionEnd);
-        const fallbackTimer = window.setTimeout(finishSpin, 2650);
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            setReelPosition(targetPos, true);
-            scheduleTicks(2500);
-          });
-        });
+        spinRafId = requestAnimationFrame(frame);
       }
 
       rollButton.addEventListener("click", () => adultMode ? spinSlot() : shakeBall());
@@ -1111,6 +1118,7 @@
         }
       });
       window.addEventListener("pagehide", () => {
+        stopReelAnimation();
         stopMarqueeChase();
         try { tg?.Accelerometer?.stop?.(); } catch (_) {}
         try { tg?.DeviceOrientation?.stop?.(); } catch (_) {}
@@ -1120,7 +1128,7 @@
       window.addEventListener("resize", () => {
         requestAnimationFrame(() => {
           fitAnswerText();
-          if (adultMode) setReelPosition(currentSlotPos, false);
+          if (adultMode) setReelPosition(currentSlotPos);
         });
       });
       initTelegram();
