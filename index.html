@@ -965,15 +965,18 @@
         currentSlotPos = normalizedStart;
         setReelPosition(currentSlotPos, false);
         highlightActiveSlot(-1);
-        void slotReel.offsetWidth;
+        renderResultReadout(null, true);
 
         const spins = 3;
         const targetPos = (BASE_OFFSET + spins) * POSITIONS.length + resultIndex;
-        renderResultReadout(null, true);
-        setReelPosition(targetPos, true);
-        scheduleTicks(2500);
+        let finished = false;
 
-        window.setTimeout(() => {
+        const finishSpin = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(fallbackTimer);
+          slotReel.removeEventListener("transitionend", onTransitionEnd);
+
           currentSlotPos = targetPos;
           highlightActiveSlot(currentSlotPos);
           stopMarqueeChase();
@@ -986,7 +989,23 @@
           winTimer = window.setTimeout(() => {
             slotCabinet.classList.remove("winning");
           }, 2200);
-        }, 2550);
+        };
+
+        const onTransitionEnd = (event) => {
+          if (event.target === slotReel && event.propertyName === "transform") {
+            finishSpin();
+          }
+        };
+
+        slotReel.addEventListener("transitionend", onTransitionEnd);
+        const fallbackTimer = window.setTimeout(finishSpin, 2650);
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            setReelPosition(targetPos, true);
+            scheduleTicks(2500);
+          });
+        });
       }
 
       rollButton.addEventListener("click", () => adultMode ? spinSlot() : shakeBall());
