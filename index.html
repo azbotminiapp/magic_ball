@@ -681,6 +681,7 @@
       let bulbTimer = null;
       let winTimer = null;
       let spinRafId = null;
+      let spinIntervalId = null;
 
       // Slot machine setup: repeat POSITIONS 6 times for smooth multi-cycle spins
       const REPEATS = 6;
@@ -810,6 +811,10 @@
         if (spinRafId !== null) {
           cancelAnimationFrame(spinRafId);
           spinRafId = null;
+        }
+        if (spinIntervalId !== null) {
+          clearInterval(spinIntervalId);
+          spinIntervalId = null;
         }
       }
 
@@ -941,9 +946,9 @@
       }
 
       function scheduleTicks(durationMs) {
-        const start = performance.now();
+        const start = Date.now();
         function step() {
-          const elapsed = performance.now() - start;
+          const elapsed = Date.now() - start;
           if (elapsed >= durationMs - 140) return;
           const progress = elapsed / durationMs;
           const interval = 65 + Math.pow(progress, 2.2) * 240;
@@ -978,25 +983,18 @@
         const spins = 3;
         const targetPos = (BASE_OFFSET + spins) * POSITIONS.length + resultIndex;
         const durationMs = 2500;
+        const animStart = Date.now();
+        let completed = false;
 
         setReelPosition(startPos);
         highlightActiveSlot(-1);
         renderResultReadout(null, true);
         scheduleTicks(durationMs);
 
-        const animStart = performance.now();
-        function frame(now) {
-          const rawT = Math.min(1, Math.max(0, (now - animStart) / durationMs));
-          const easedT = easeOutQuart(rawT);
-          const currentVirtual = startPos + (targetPos - startPos) * easedT;
-          setReelPosition(currentVirtual);
-
-          if (rawT < 1) {
-            spinRafId = requestAnimationFrame(frame);
-            return;
-          }
-
-          spinRafId = null;
+        const finishSpin = () => {
+          if (completed) return;
+          completed = true;
+          stopReelAnimation();
           currentSlotPos = targetPos;
           setReelPosition(currentSlotPos);
           highlightActiveSlot(currentSlotPos);
@@ -1010,9 +1008,26 @@
           winTimer = window.setTimeout(() => {
             slotCabinet.classList.remove("winning");
           }, 2200);
-        }
+        };
 
-        spinRafId = requestAnimationFrame(frame);
+        const tickSpin = () => {
+          if (completed) return;
+          const rawT = Math.min(1, Math.max(0, (Date.now() - animStart) / durationMs));
+          const easedT = easeOutQuart(rawT);
+          const currentVirtual = startPos + (targetPos - startPos) * easedT;
+          setReelPosition(currentVirtual);
+          if (rawT >= 1) {
+            finishSpin();
+          }
+        };
+
+        spinIntervalId = window.setInterval(tickSpin, 16);
+        function rafStep() {
+          if (completed) return;
+          tickSpin();
+          if (!completed) spinRafId = requestAnimationFrame(rafStep);
+        }
+        spinRafId = requestAnimationFrame(rafStep);
       }
 
       rollButton.addEventListener("click", () => adultMode ? spinSlot() : shakeBall());
